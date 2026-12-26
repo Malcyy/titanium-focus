@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090a0c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Titanium" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Titanium Focus · 极简番茄钟</title>
+  <style>
+    :root {
+      /* iPhone 16 Pro 白色钛金属 + 石墨哑光单色系 */
+      --bg-graphite-deep: #090a0c;
+      --bg-graphite-mid: #131519;
+      --bg-graphite-soft: #1b1e24;
+
+      --titanium-white: #f6f8fb;
+      --titanium-pearl: #dce1e8;
+      --titanium-silver: #b4bcc8;
+      --text-primary: rgba(248, 250, 253, 0.96);
+      --text-secondary: rgba(226, 231, 238, 0.66);
+      --text-muted: rgba(210, 216, 226, 0.42);
+
+      --glass-fill: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(236, 240, 246, 0.075) 46%,
+        rgba(210, 216, 226, 0.045) 100%
+      );
+
+      --radius-card: 40px;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.28, 1.18, 0.52, 1);
+      --vol-pct: 38%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      height: 100%;
+      min-height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-graphite-deep);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* =========================
+       石墨哑光基底 + 明显流动的液态钛金属光影
+       ========================= */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(110% 90% at 50% 0%, #232730 0%, transparent 60%),
+        radial-gradient(120% 100% at 50% 100%, #171a20 0%, #090a0c 72%);
+      overflow: hidden;
+    }
+
+    /* 大尺寸冷白/银灰液态光斑：8–12s 舒缓流转，肉眼清晰可见但不刺眼 */
+    .liquid-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+      mix-blend-mode: screen;
+      transition: opacity 1.2s var(--ease-apple);
+    }
+
+    .orb-silver-top {
+      width: 660px;
+      height: 660px;
+      top: -190px;
+      left: -130px;
+      filter: blur(82px);
+      background: radial-gradient(
+        circle,
+        rgba(246, 249, 255, 0.44) 0%,
+        rgba(202, 210, 222, 0.2) 45%,
+        transparent 72%
+      );
+      animation:
+        flowSilverA 9.5s ease-in-out infinite alternate,
+        breatheSilver 8.5s ease-in-out infinite;
+    }
+
+    .orb-pearl-bottom {
+      width: 720px;
+      height: 720px;
+      bottom: -240px;
+      right: -150px;
+      filter: blur(92px);
+      background: radial-gradient(
+        circle,
+        rgba(232, 237, 244, 0.38) 0%,
+        rgba(176, 184, 198, 0.16) 48%,
+        transparent 74%
+      );
+      animation:
+        flowSilverB 11.5s ease-in-out infinite alternate,
+        breatheSilver 10.5s ease-in-out infinite 2s;
+    }
+
+    .orb-titanium-sweep {
+      width: 540px;
+      height: 360px;
+      top: 46%;
+      left: 50%;
+      filter: blur(78px);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(196, 204, 216, 0.12) 50%,
+        transparent 75%
+      );
+      animation:
+        flowSweep 10s ease-in-out infinite alternate,
+        breatheCenter 9s ease-in-out infinite 1s;
+    }
+
+    @keyframes flowSilverA {
+      0%   { transform: translate(-20px, -10px) scale(0.95); }
+      50%  { transform: translate(110px, 65px) scale(1.1); }
+      100% { transform: translate(190px, 20px) scale(1.02); }
+    }
+
+    @keyframes flowSilverB {
+      0%   { transform: translate(20px, 15px) scale(1.04); }
+      50%  { transform: translate(-120px, -70px) scale(0.94); }
+      100% { transform: translate(-185px, -25px) scale(1.12); }
+    }
+
+    @keyframes flowSweep {
+      0%   { transform: translate(-68%, -56%) rotate(-12deg) scale(0.92); }
+      50%  { transform: translate(-44%, -46%) rotate(4deg) scale(1.12); }
+      100% { transform: translate(-30%, -58%) rotate(14deg) scale(0.98); }
+    }
+
+    @keyframes breatheSilver {
+      0%, 100% { opacity: 0.48; }
+      50%      { opacity: 0.88; }
+    }
+
+    @keyframes breatheCenter {
+      0%, 100% { opacity: 0.34; }
+      50%      { opacity: 0.72; }
+    }
+
+    /* 运行时背景光晕呼吸更丰沛 */
+    body.is-running .orb-silver-top { opacity: 0.92; }
+    body.is-running .orb-pearl-bottom { opacity: 0.86; }
+    body.is-running .orb-titanium-sweep { opacity: 0.76; }
+
+    /* 极细腻金属磨砂噪点，消除暗部色带 */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.048;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    }
+
+    /* =========================
+       右上角：沉浸式真全屏切换按钮
+       ========================= */
+    .fullscreen-btn {
+      position: fixed;
+      top: max(20px, calc(env(safe-area-inset-top) + 8px));
+      right: max(20px, calc(env(safe-area-inset-right) + 8px));
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 24px -8px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.32);
+      transition:
+        transform 0.26s var(--ease-apple),
+        background 0.26s var(--ease-apple),
+        color 0.26s ease,
+        box-shadow 0.26s ease;
+    }
+
+    .fullscreen-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--titanium-white);
+      transform: translateY(-1px) scale(1.03);
+      box-shadow:
+        0 14px 28px -8px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.34),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.48);
+    }
+
+    .fullscreen-btn:active {
+      transform: scale(0.93);
+    }
+
+    .fullscreen-btn.is-fullscreen {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--titanium-white);
+    }
+
+    /* 主舞台 */
+    .stage {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(24px, calc(env(safe-area-inset-top) + 12px))
+        max(20px, env(safe-area-inset-right))
+        max(28px, calc(env(safe-area-inset-bottom) + 16px))
+        max(20px, env(safe-area-inset-left));
+      transition: padding 0.5s var(--ease-apple);
+    }
+
+    /* =========================
+       液态玻璃（Liquid Glass）中心卡片
+       ========================= */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 416px;
+      padding: 32px 30px 28px;
+      border-radius: var(--radius-card);
+      background: var(--glass-fill);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      box-shadow:
+        0 42px 90px -22px rgba(0, 0, 0, 0.78),
+        0 16px 36px -12px rgba(0, 0, 0, 0.48),
+        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 28px rgba(255, 255, 255, 0.045);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      overflow: hidden;
+      transition:
+        width 0.55s var(--ease-apple),
+        max-width 0.55s var(--ease-apple),
+        padding 0.5s var(--ease-apple),
+        border-radius 0.5s var(--ease-apple),
+        gap 0.45s var(--ease-apple),
+        transform 0.5s var(--ease-apple),
+        box-shadow 0.8s var(--ease-apple);
+    }
+
+    /* 窗口模式下双栏容器透传，完美保持原单列顺序 */
+    .col-focus,
+    .col-controls {
+      display: contents;
+    }
+
+    .header { order: 1; }
+    .preset-group { order: 2; width: 100%; display: flex; flex-direction: column; }
+    .timer-wrapper { order: 3; }
+    .controls { order: 4; }
+    .ambient-panel { order: 5; }
+
+    /* 曲面玻璃冷白金属折射高光边框 */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.2px;
+      background: linear-gradient(
+        138deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(232, 237, 244, 0.24) 22%,
+        rgba(255, 255, 255, 0.06) 50%,
+        rgba(220, 226, 236, 0.18) 78%,
+        rgba(255, 255, 255, 0.46) 100%
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 0.8s var(--ease-apple);
+    }
+
+    /* 模拟液态玻璃表面径向镜面高光（Specular Highlight） */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(105% 52% at 16% -4%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 40%, transparent 70%),
+        radial-gradient(75% 42% at 88% 104%, rgba(235, 240, 248, 0.14) 0%, transparent 65%);
+      pointer-events: none;
+      opacity: 0.78;
+      transition: opacity 0.8s var(--ease-apple);
+    }
+
+    /* 计时运行中：卡片边缘高光与镜面同步柔和呼吸 */
+    body.is-running .card::before {
+      animation: rimBreathe 6.5s ease-in-out infinite;
+    }
+
+    body.is-running .card::after {
+      animation: specularBreathe 6.5s ease-in-out infinite;
+    }
+
+    body.is-running .card {
+      box-shadow:
+        0 42px 92px -20px rgba(0, 0, 0, 0.8),
+        0 0 44px -14px rgba(242, 246, 252, 0.14),
+        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.58),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+        inset 0 0 32px rgba(255, 255, 255, 0.06);
+    }
+
+    @keyframes rimBreathe {
+      0%, 100% { opacity: 0.58; }
+      50%      { opacity: 1; }
+    }
+
+    @keyframes specularBreathe {
+      0%, 100% { opacity: 0.62; }
+      50%      { opacity: 0.96; }
+    }
+
+    /* 确保卡片内所有内容位于镜面高光层之上 */
+    .card > *,
+    .header,
+    .preset-group,
+    .segmented,
+    .timer-wrapper,
+    .controls,
+    .ambient-panel {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 顶部标题区 */
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #b4bcc8);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+      transition: transform 0.4s var(--ease-apple), opacity 0.4s ease;
+    }
+
+    body.is-running .brand-dot {
+      animation: pulseDot 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.35; transform: scale(0.78); }
+    }
+
+    .session-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================
+       Apple 分段式时长切换器（冷银单色，含自定义）
+       ========================= */
+    .segmented {
+      position: relative;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px;
+      border-radius: 18px;
+      background: rgba(8, 10, 14, 0.34);
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.42),
+        0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .segmented-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 4);
+      height: calc(100% - 8px);
+      border-radius: 14px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(220, 226, 236, 0.12) 100%
+      );
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        inset 0 0.8px 0.6px rgba(255, 255, 255, 0.42);
+      transition: transform 0.42s var(--ease-apple);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 4px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        color 0.28s var(--ease-apple),
+        transform 0.2s var(--ease-apple);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    /* 自定义时间毛玻璃折叠面板 */
+    .custom-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition:
+        max-height 0.38s var(--ease-apple),
+        opacity 0.28s ease,
+        margin-top 0.38s var(--ease-apple),
+        transform 0.38s var(--ease-apple);
+    }
+
+    .custom-drawer.is-open {
+      max-height: 68px;
+      opacity: 1;
+      margin-top: 10px;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .custom-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      background: rgba(10, 12, 16, 0.36);
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.36),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .custom-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--titanium-pearl);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.18s var(--ease-apple);
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--titanium-white);
+    }
+
+    .step-btn:active {
+      transform: scale(0.92);
+    }
+
+    .custom-input-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+      flex: 1;
+      min-width: 68px;
+    }
+
+    .custom-input {
+      width: 48px;
+      border: none;
+      background: transparent;
+      color: var(--titanium-white);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .custom-input::-webkit-outer-spin-button,
+    .custom-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .custom-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .custom-confirm-btn {
+      height: 30px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(224, 230, 238, 0.88) 100%);
+      color: #111317;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition:
+        transform 0.2s var(--ease-apple),
+        background 0.2s ease,
+        opacity 0.2s ease;
+    }
+
+    .custom-confirm-btn:hover {
+      background: #ffffff;
+    }
+
+    .custom-confirm-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seg-btn:hover {
+      color: var(--titanium-white);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seg-btn .seg-sub {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-muted);
+      transition: color 0.28s ease;
+    }
+
+    .seg-btn.active {
+      color: var(--titanium-white);
+    }
+
+    .seg-btn.active .seg-sub {
+      color: rgba(240, 244, 250, 0.72);
+    }
+
+    /* =========================
+       环形进度条与倒计时（银白/雾灰层次）
+       ========================= */
+    .timer-wrapper {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+      transition:
+        width 0.5s var(--ease-apple),
+        height 0.5s var(--ease-apple),
+        margin 0.45s var(--ease-apple);
+    }
+
+    /* 计时完成时的柔和银白光晕脉冲 */
+    .completion-halo {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(210, 218, 228, 0.12) 55%,
+        transparent 72%
+      );
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      filter: blur(14px);
+    }
+
+    .timer-wrapper.is-completed .completion-halo {
+      animation: completionPulse 2.6s var(--ease-apple) 3;
+    }
+
+    @keyframes completionPulse {
+      0%   { opacity: 0; transform: scale(0.9); }
+      35%  { opacity: 0.95; transform: scale(1.09); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+
+    .progress-svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.085);
+      stroke-width: 6.5;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#titaniumRingGradient);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(240, 245, 255, 0.26));
+      transition: stroke-dashoffset 0.55s var(--ease-apple), filter 0.6s ease;
+    }
+
+    /* 计时运行中：环形进度条与卡片边缘同步呼吸微光 */
+    body.is-running .ring-progress {
+      transition: none;
+      animation: ringGlowBreathe 6.5s ease-in-out infinite;
+    }
+
+    @keyframes ringGlowBreathe {
+      0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(240, 245, 255, 0.22));
+      }
+      50% {
+        filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.58));
+      }
+    }
+
+    .timer-wrapper.is-completed .ring-progress {
+      filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.62));
+    }
+
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .time-display {
+      font-size: 58px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--titanium-white);
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.35);
+      transition: font-size 0.5s var(--ease-apple);
+    }
+
+    .time-display.is-long {
+      font-size: 46px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      transition: opacity 0.3s ease, color 0.3s ease;
+    }
+
+    .timer-wrapper.is-completed .status-text {
+      color: var(--titanium-white);
+    }
+
+    /* =========================
+       控制按钮组（白色钛金属质感）
+       ========================= */
+    .controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      max-width: 198px;
+      height: 50px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e8ee 100%);
+      color: #111317;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 12px 26px -8px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      transition:
+        transform 0.26s var(--ease-apple),
+        background 0.28s var(--ease-apple),
+        color 0.28s ease,
+        box-shadow 0.28s var(--ease-apple);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #eff2f6 100%);
+      transform: translateY(-1.5px);
+      box-shadow:
+        0 16px 32px -8px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn-primary.is-running {
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--titanium-white);
+      box-shadow:
+        0 8px 22px -6px rgba(0, 0, 0, 0.34),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.36);
+    }
+
+    .btn-primary.is-running:hover {
+      background: rgba(255, 255, 255, 0.19);
+    }
+
+    .btn-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24);
+      transition:
+        transform 0.26s var(--ease-apple),
+        background 0.24s ease,
+        color 0.24s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--titanium-white);
+      transform: translateY(-1px);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.92) rotate(-18deg);
+    }
+
+    /* =========================
+       环境白噪音胶囊面板（极简银白系）
+       ========================= */
+    .ambient-panel {
+      width: 100%;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .ambient-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ambient-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sound-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition:
+        color 0.35s var(--ease-apple),
+        background 0.35s var(--ease-apple),
+        box-shadow 0.35s var(--ease-apple);
+    }
+
+    .ambient-panel.is-on .sound-icon {
+      color: var(--titanium-white);
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+        0 0 14px rgba(255, 255, 255, 0.12);
+    }
+
+    .ambient-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .ambient-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .ambient-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+
+    .ambient-panel.is-on .ambient-subtitle {
+      color: var(--titanium-pearl);
+    }
+
+    /* iOS 风格银白开关 */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background 0.34s var(--ease-apple), box-shadow 0.34s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f6f8fb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.34s var(--ease-spring), width 0.2s ease, background 0.3s ease;
+    }
+
+    .switch:active .switch-track::after {
+      width: 23px;
+    }
+
+    .switch input:checked + .switch-track {
+      background: linear-gradient(135deg, rgba(242, 246, 252, 0.92), rgba(196, 204, 216, 0.85));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(20px);
+      background: #14161a;
+    }
+
+    .switch:active input:checked + .switch-track::after {
+      transform: translateX(17px);
+    }
+
+    /* 4 项环境音胶囊式切换栏 */
+    .sound-capsule {
+      position: relative;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(8, 10, 14, 0.32);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.36),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .sound-pill {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 4);
+      height: calc(100% - 6px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.24),
+        inset 0 0.6px 0.5px rgba(255, 255, 255, 0.34);
+      transition:
+        transform 0.38s var(--ease-apple),
+        background 0.32s ease;
+      pointer-events: none;
+    }
+
+    .ambient-panel.is-on .sound-pill {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(218, 224, 234, 0.16) 100%
+      );
+    }
+
+    .mode-chip {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition:
+        color 0.26s var(--ease-apple),
+        transform 0.18s var(--ease-apple);
+      white-space: nowrap;
+    }
+
+    .mode-chip:hover {
+      color: var(--text-secondary);
+    }
+
+    .mode-chip:active {
+      transform: scale(0.95);
+    }
+
+    .mode-chip.active {
+      color: var(--titanium-white);
+    }
+
+    /* 极简音量滑块 */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+      opacity: 0.52;
+      transition: opacity 0.32s var(--ease-apple);
+    }
+
+    .ambient-panel.is-on .volume-row {
+      opacity: 1;
+    }
+
+    .volume-icon {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        rgba(246, 248, 251, 0.85) 0%,
+        rgba(246, 248, 251, 0.85) var(--vol-pct),
+        rgba(255, 255, 255, 0.14) var(--vol-pct),
+        rgba(255, 255, 255, 0.14) 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s var(--ease-spring);
+    }
+
+    .volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .volume-slider::-webkit-slider-thumb:active {
+      transform: scale(1.05);
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.42);
+    }
+
+    /* 底部快捷键提示 */
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.24);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      transition: bottom 0.4s var(--ease-apple), opacity 0.4s ease;
+    }
+
+    /* =========================
+       沉浸式真全屏：宽屏左右双栏舒展布局
+       ========================= */
+    :fullscreen .stage,
+    body.is-fullscreen .stage {
+      padding: 36px 36px 48px;
+    }
+
+    :fullscreen .card,
+    body.is-fullscreen .card {
+      width: min(92vw, 1360px);
+      max-width: min(92vw, 1360px);
+      height: min(84vh, 780px);
+      min-height: 520px;
+      padding: clamp(34px, 4.8vh, 58px) clamp(36px, 4.4vw, 64px);
+      border-radius: 44px;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    /* 左侧主焦点区域（约占 55%） */
+    :fullscreen .col-focus,
+    body.is-fullscreen .col-focus {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1.22;
+      min-width: 0;
+      padding-right: clamp(32px, 4vw, 56px);
+      gap: clamp(24px, 4vh, 40px);
+    }
+
+    :fullscreen .timer-wrapper,
+    body.is-fullscreen .timer-wrapper {
+      width: clamp(270px, 44vh, 410px);
+      height: clamp(270px, 44vh, 410px);
+      margin: 0;
+    }
+
+    :fullscreen .ring-track,
+    :fullscreen .ring-progress,
+    body.is-fullscreen .ring-track,
+    body.is-fullscreen .ring-progress {
+      stroke-width: 5.4;
+    }
+
+    :fullscreen .time-display,
+    body.is-fullscreen .time-display {
+      font-size: clamp(68px, 10.5vh, 104px);
+      font-weight: 200;
+      letter-spacing: -0.025em;
+    }
+
+    :fullscreen .time-display.is-long,
+    body.is-fullscreen .time-display.is-long {
+      font-size: clamp(54px, 8.6vh, 84px);
+    }
+
+    :fullscreen .status-text,
+    body.is-fullscreen .status-text {
+      font-size: clamp(14px, 1.8vh, 17px);
+      letter-spacing: 0.1em;
+      margin-top: 6px;
+    }
+
+    :fullscreen .controls,
+    body.is-fullscreen .controls {
+      gap: 18px;
+    }
+
+    :fullscreen .btn-primary,
+    body.is-fullscreen .btn-primary {
+      max-width: 248px;
+      height: 56px;
+      font-size: 16px;
+    }
+
+    :fullscreen .btn-icon,
+    body.is-fullscreen .btn-icon {
+      width: 56px;
+      height: 56px;
+    }
+
+    /* 右侧控制区域（约占 45%），整体垂直居中 + 均匀呼吸间距 + 淡雅横向微光分割线 */
+    :fullscreen .col-controls,
+    body.is-fullscreen .col-controls {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      min-width: 320px;
+      padding-left: clamp(32px, 4vw, 56px);
+      gap: clamp(26px, 3.6vh, 34px);
+    }
+
+    :fullscreen .col-controls::before,
+    body.is-fullscreen .col-controls::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6%;
+      bottom: 6%;
+      width: 1px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.22) 18%,
+        rgba(255, 255, 255, 0.22) 82%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    :fullscreen .header,
+    body.is-fullscreen .header {
+      padding: 0 2px clamp(20px, 2.8vh, 28px);
+    }
+
+    :fullscreen .header::after,
+    body.is-fullscreen .header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 14%,
+        rgba(255, 255, 255, 0.15) 86%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    :fullscreen .brand,
+    body.is-fullscreen .brand {
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+
+    :fullscreen .session-badge,
+    body.is-fullscreen .session-badge {
+      font-size: 13px;
+    }
+
+    :fullscreen .segmented,
+    body.is-fullscreen .segmented {
+      padding: 5px;
+      border-radius: 20px;
+    }
+
+    :fullscreen .segmented-pill,
+    body.is-fullscreen .segmented-pill {
+      top: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      height: calc(100% - 10px);
+      border-radius: 15px;
+    }
+
+    :fullscreen .seg-btn,
+    body.is-fullscreen .seg-btn {
+      padding: 12px 6px;
+      font-size: 13.5px;
+      gap: 4px;
+    }
+
+    :fullscreen .seg-btn .seg-sub,
+    body.is-fullscreen .seg-btn .seg-sub {
+      font-size: 11px;
+    }
+
+    :fullscreen .custom-inner,
+    body.is-fullscreen .custom-inner {
+      padding: 8px 10px;
+      border-radius: 18px;
+    }
+
+    :fullscreen .step-btn,
+    body.is-fullscreen .step-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    :fullscreen .custom-confirm-btn,
+    body.is-fullscreen .custom-confirm-btn {
+      height: 34px;
+      padding: 0 18px;
+      font-size: 13px;
+    }
+
+    :fullscreen .ambient-panel,
+    body.is-fullscreen .ambient-panel {
+      margin-top: 0;
+      border-top: none;
+      padding-top: clamp(22px, 3vh, 30px);
+      gap: 16px;
+    }
+
+    :fullscreen .ambient-panel::before,
+    body.is-fullscreen .ambient-panel::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 14%,
+        rgba(255, 255, 255, 0.15) 86%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    :fullscreen .ambient-title,
+    body.is-fullscreen .ambient-title {
+      font-size: 14px;
+    }
+
+    :fullscreen .ambient-subtitle,
+    body.is-fullscreen .ambient-subtitle {
+      font-size: 12px;
+    }
+
+    :fullscreen .sound-capsule,
+    body.is-fullscreen .sound-capsule {
+      padding: 4px;
+    }
+
+    :fullscreen .sound-pill,
+    body.is-fullscreen .sound-pill {
+      top: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 4);
+      height: calc(100% - 8px);
+    }
+
+    :fullscreen .mode-chip,
+    body.is-fullscreen .mode-chip {
+      padding: 9px 6px;
+      font-size: 13px;
+    }
+
+    :fullscreen .hint,
+    body.is-fullscreen .hint {
+      bottom: 14px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* 较窄屏幕下全屏自动回退为舒展竖排，避免挤压 */
+    @media (max-width: 820px) {
+      :fullscreen .card,
+      body.is-fullscreen .card {
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+        max-height: 88vh;
+        width: min(92vw, 480px);
+        max-width: min(92vw, 480px);
+        gap: 24px;
+        overflow-y: auto;
+      }
+      :fullscreen .col-focus,
+      body.is-fullscreen .col-focus,
+      :fullscreen .col-controls,
+      body.is-fullscreen .col-controls {
+        padding: 0;
+        min-width: 0;
+      }
+      :fullscreen .col-controls::before,
+      body.is-fullscreen .col-controls::before {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .volume-slider {
+        height: 6px;
+      }
+      .volume-slider::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+      }
+      .volume-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    @media (display-mode: standalone) and (max-width: 820px) {
+      .fullscreen-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 440px) {
+      html, body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .stage {
+        padding:
+          max(16px, calc(env(safe-area-inset-top) + 12px))
+          max(16px, env(safe-area-inset-right))
+          max(24px, calc(env(safe-area-inset-bottom) + 16px))
+          max(16px, env(safe-area-inset-left));
+      }
+      .fullscreen-btn {
+        top: max(12px, calc(env(safe-area-inset-top) + 6px));
+        right: max(14px, calc(env(safe-area-inset-right) + 6px));
+        width: 38px;
+        height: 38px;
+      }
+      .card {
+        padding: 24px 20px 22px;
+        border-radius: 32px;
+        gap: 18px;
+      }
+      .seg-btn {
+        padding: 8px 2px;
+        font-size: 12px;
+      }
+      .seg-btn .seg-sub {
+        font-size: 9.5px;
+      }
+      .custom-input {
+        font-size: 16px; /* 防止 iOS Safari 聚焦输入框时自动缩放页面 */
+        width: 52px;
+      }
+      .step-btn,
+      .custom-confirm-btn {
+        height: 34px;
+      }
+      .step-btn {
+        width: 34px;
+      }
+      .timer-wrapper {
+        width: 212px;
+        height: 212px;
+      }
+      .time-display {
+        font-size: 48px;
+      }
+      .time-display.is-long {
+        font-size: 40px;
+      }
+      .btn-primary,
+      .btn-icon {
+        height: 48px;
+      }
+      .btn-icon {
+        width: 48px;
+      }
+      .ambient-panel {
+        padding-top: 15px;
+        gap: 12px;
+      }
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-silver-top"></div>
+    <div class="liquid-orb orb-pearl-bottom"></div>
+    <div class="liquid-orb orb-titanium-sweep"></div>
+  </div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- 右上角：沉浸式真全屏切换按钮 -->
+  <button
+    class="fullscreen-btn"
+    id="fullscreenBtn"
+    type="button"
+    title="进入沉浸全屏 (F)"
+    aria-label="进入沉浸全屏"
+  >
+    <svg id="fsEnterIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="15 3 21 3 21 9"/>
+      <polyline points="9 21 3 21 3 15"/>
+      <line x1="21" y1="3" x2="14" y2="10"/>
+      <line x1="3" y1="21" x2="10" y2="14"/>
+    </svg>
+    <svg id="fsExitIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+      <polyline points="4 14 10 14 10 20"/>
+      <polyline points="20 10 14 10 14 4"/>
+      <line x1="14" y1="10" x2="21" y2="3"/>
+      <line x1="3" y1="21" x2="10" y2="14"/>
+    </svg>
+  </button>
+
+  <main class="stage">
+    <section class="card" id="appCard" aria-label="极简番茄钟">
+      <!-- 左侧主区域（全屏双栏占 ~60%；窗口模式透传保持原竖排顺序） -->
+      <div class="col-focus">
+        <!-- 环形倒计时 -->
+        <div class="timer-wrapper" id="timerWrapper">
+          <div class="completion-halo" aria-hidden="true"></div>
+          <svg class="progress-svg" viewBox="0 0 244 244" aria-hidden="true">
+            <defs>
+              <linearGradient id="titaniumRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="52%" stop-color="#d8dee7" />
+                <stop offset="100%" stop-color="#9ca5b3" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="122" cy="122" r="108" />
+            <circle class="ring-progress" id="progressRing" cx="122" cy="122" r="108" />
+          </svg>
+          <div class="timer-center">
+            <div class="time-display" id="timeDisplay" aria-live="off">25:00</div>
+            <div class="status-text" id="statusText">准备开始专注</div>
+          </div>
+        </div>
+
+        <!-- 开始 / 暂停 / 重置 -->
+        <div class="controls">
+          <button class="btn-primary" id="toggleBtn" type="button">
+            <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
+            </svg>
+            <svg id="pauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none" aria-hidden="true">
+              <rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/>
+              <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/>
+            </svg>
+            <span id="toggleText">开始专注</span>
+          </button>
+
+          <button class="btn-icon" id="resetBtn" type="button" title="重置计时 (R)" aria-label="重置计时">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧控制区域（全屏双栏占 ~40%；窗口模式透传保持原竖排顺序） -->
+      <div class="col-controls">
+        <header class="header">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <span>Titanium Focus</span>
+          </div>
+          <span class="session-badge" id="sessionCount">今日完成 0 次</span>
+        </header>
+
+        <!-- 时长快捷切换 + 自定义时间 -->
+        <div class="preset-group">
+          <div class="segmented" role="tablist" aria-label="计时时长选择">
+            <div class="segmented-pill" id="segPill"></div>
+            <button class="seg-btn active" role="tab" aria-selected="true" data-minutes="25" data-index="0" data-label="专注">
+              <span>25 分钟</span>
+              <span class="seg-sub">经典专注</span>
+            </button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-minutes="45" data-index="1" data-label="深度">
+              <span>45 分钟</span>
+              <span class="seg-sub">深度心流</span>
+            </button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-minutes="5" data-index="2" data-label="小憩">
+              <span>5 分钟</span>
+              <span class="seg-sub">片刻小憩</span>
+            </button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-custom="true" data-index="3" data-label="自定义专注" id="customTabBtn">
+              <span>自定义</span>
+              <span class="seg-sub" id="customSubLabel">1~180 分</span>
+            </button>
+          </div>
+
+          <!-- 平滑展开的自定义分钟输入栏 -->
+          <div class="custom-drawer" id="customDrawer" aria-hidden="true">
+            <div class="custom-inner">
+              <div class="custom-stepper">
+                <button class="step-btn" id="customDecBtn" type="button" aria-label="减少分钟">−</button>
+                <div class="custom-input-wrap">
+                  <input
+                    class="custom-input"
+                    id="customMinutesInput"
+                    type="number"
+                    min="1"
+                    max="180"
+                    step="1"
+                    value="30"
+                    inputmode="numeric"
+                    aria-label="自定义专注分钟数（1 到 180 分钟）"
+                  />
+                  <span class="custom-unit">分钟</span>
+                </div>
+                <button class="step-btn" id="customIncBtn" type="button" aria-label="增加分钟">+</button>
+              </div>
+              <button class="custom-confirm-btn" id="customConfirmBtn" type="button">确认</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Web Audio API 环境音景控制 -->
+        <div class="ambient-panel" id="ambientPanel">
+          <div class="ambient-header">
+            <div class="ambient-left">
+              <div class="sound-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-3 6-3 6 6 9 6 5-3 5-3"/>
+                  <path d="M2 17s3-3 6-3 6 6 9 6 5-3 5-3" opacity="0.55"/>
+                  <path d="M2 7s3-3 6-3 6 6 9 6 5-3 5-3" opacity="0.55"/>
+                </svg>
+              </div>
+              <div class="ambient-meta">
+                <span class="ambient-title">环境白噪音</span>
+                <span class="ambient-subtitle" id="ambientStatus">已关闭 · 海浪</span>
+              </div>
+            </div>
+
+            <label class="switch" aria-label="开关环境白噪音">
+              <input type="checkbox" id="noiseToggle" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <!-- 胶囊式切换栏：海浪 / 细雨 / 林风 / 壁炉 -->
+          <div class="sound-capsule" role="radiogroup" aria-label="选择环境白噪音">
+            <div class="sound-pill" id="soundPill"></div>
+            <button class="mode-chip active" type="button" role="radio" aria-checked="true" data-sound="ocean" data-index="0" data-name="海浪">海浪</button>
+            <button class="mode-chip" type="button" role="radio" aria-checked="false" data-sound="rain" data-index="1" data-name="细雨">细雨</button>
+            <button class="mode-chip" type="button" role="radio" aria-checked="false" data-sound="forest" data-index="2" data-name="森林微风">林风</button>
+            <button class="mode-chip" type="button" role="radio" aria-checked="false" data-sound="fire" data-index="3" data-name="深夜壁炉">壁炉</button>
+          </div>
+
+          <!-- 极简音量滑块 -->
+          <div class="volume-row">
+            <span class="volume-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </span>
+            <input class="volume-slider" id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.38" aria-label="白噪音音量" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint">空格键 开始 / 暂停 · R 键 重置 · F 键 沉浸全屏</div>
+
+  <script>
+    (() => {
+      // =========================
+      // 1. 番茄钟核心状态与 DOM 引用
+      // =========================
+      const timerWrapper = document.getElementById('timerWrapper');
+      const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
+      const segPill = document.getElementById('segPill');
+      const customDrawer = document.getElementById('customDrawer');
+      const customMinutesInput = document.getElementById('customMinutesInput');
+      const customDecBtn = document.getElementById('customDecBtn');
+      const customIncBtn = document.getElementById('customIncBtn');
+      const customConfirmBtn = document.getElementById('customConfirmBtn');
+      const customSubLabel = document.getElementById('customSubLabel');
+      const progressRing = document.getElementById('progressRing');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const statusText = document.getElementById('statusText');
+      const sessionCountEl = document.getElementById('sessionCount');
+      const toggleBtn = document.getElementById('toggleBtn');
+      const toggleText = document.getElementById('toggleText');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const fsEnterIcon = document.getElementById('fsEnterIcon');
+      const fsExitIcon = document.getElementById('fsExitIcon');
+
+      const ambientPanel = document.getElementById('ambientPanel');
+      const ambientStatus = document.getElementById('ambientStatus');
+      const noiseToggle = document.getElementById('noiseToggle');
+      const soundPill = document.getElementById('soundPill');
+      const soundChips = Array.from(document.querySelectorAll('.mode-chip'));
+      const volumeSlider = document.getElementById('volumeSlider');
+
+      const RADIUS = 108;
+      const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+      progressRing.style.strokeDasharray = `${CIRCUMFERENCE} ${CIRCUMFERENCE}`;
+      progressRing.style.strokeDashoffset = '0';
+
+      let totalSeconds = 25 * 60;
+      let remainingMs = totalSeconds * 1000;
+      let currentLabel = '专注';
+      let isRunning = false;
+      let endTimestamp = null;
+      let rafId = null;
+      let completedSessions = 0;
+
+      // =========================
+      // 2. 沉浸式真全屏控制
+      // =========================
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function syncFullscreenUI() {
+        const isFs = Boolean(getFullscreenElement());
+        document.body.classList.toggle('is-fullscreen', isFs);
+        fullscreenBtn.classList.toggle('is-fullscreen', isFs);
+        fsEnterIcon.style.display = isFs ? 'none' : 'block';
+        fsExitIcon.style.display = isFs ? 'block' : 'none';
+        fullscreenBtn.title = isFs ? '退出全屏 (Esc)' : '进入沉浸全屏 (F)';
+        fullscreenBtn.setAttribute('aria-label', isFs ? '退出全屏' : '进入沉浸全屏');
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!getFullscreenElement()) {
+            const el = document.documentElement;
+            if (el.requestFullscreen) {
+              await el.requestFullscreen();
+            } else if (el.webkitRequestFullscreen) {
+              el.webkitRequestFullscreen();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+        } catch (_) {
+          // 忽略浏览器权限拦截
+        }
+      }
+
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+      // 不支持原生全屏 API 的移动端浏览器（如 iOS Safari）自动隐藏全屏按钮
+      const supportsFullscreen = Boolean(
+        document.documentElement.requestFullscreen ||
+        document.documentElement.webkitRequestFullscreen
+      );
+      if (!supportsFullscreen) {
+        fullscreenBtn.style.display = 'none';
+      }
+
+      // =========================
+      // 2.5 Screen Wake Lock API（计时常亮防熄屏）
+      // =========================
+      let wakeLockSentinel = null;
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || !isRunning) return;
+        try {
+          if (wakeLockSentinel) return;
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } catch (_) {
+          // 忽略低电量模式或浏览器权限限制
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (!wakeLockSentinel) return;
+        try {
+          await wakeLockSentinel.release();
+        } catch (_) {
+          // 忽略已释放状态
+        }
+        wakeLockSentinel = null;
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isRunning) {
+          requestWakeLock();
+        }
+      });
+
+      // =========================
+      // 3. 倒计时核心逻辑（保持原逻辑不变）
+      // =========================
+      function formatTime(ms) {
+        const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function updateRing(ms) {
+        const ratio = totalSeconds > 0 ? Math.max(0, Math.min(1, ms / (totalSeconds * 1000))) : 0;
+        const offset = CIRCUMFERENCE * (1 - ratio);
+        progressRing.style.strokeDashoffset = String(offset);
+      }
+
+      function updateUI() {
+        const formatted = formatTime(remainingMs);
+        timeDisplay.textContent = formatted;
+        timeDisplay.classList.toggle('is-long', formatted.length > 5);
+        updateRing(remainingMs);
+
+        if (isRunning) {
+          document.title = `${formatted} · ${currentLabel}中`;
+          document.body.classList.add('is-running');
+          toggleBtn.classList.add('is-running');
+          playIcon.style.display = 'none';
+          pauseIcon.style.display = 'block';
+          toggleText.textContent = '暂停';
+          statusText.textContent = currentLabel === '小憩' ? '放松片刻中...' : '保持专注中...';
+        } else {
+          document.title = 'Titanium Focus · 极简番茄钟';
+          document.body.classList.remove('is-running');
+          toggleBtn.classList.remove('is-running');
+          playIcon.style.display = 'block';
+          pauseIcon.style.display = 'none';
+
+          if (remainingMs <= 0) {
+            toggleText.textContent = '重新开始';
+            statusText.textContent = currentLabel === '小憩' ? '小憩结束，精神焕发' : '本轮专注已完成';
+          } else if (remainingMs < totalSeconds * 1000) {
+            toggleText.textContent = '继续';
+            statusText.textContent = '已暂停';
+          } else {
+            toggleText.textContent = currentLabel === '小憩' ? '开始小憩' : '开始专注';
+            statusText.textContent = currentLabel === '小憩' ? '准备片刻小憩' : '准备开始专注';
+          }
+        }
+      }
+
+      function clearCompletionEffect() {
+        timerWrapper.classList.remove('is-completed');
+      }
+
+      function triggerCompletionEffect() {
+        timerWrapper.classList.remove('is-completed');
+        void timerWrapper.offsetWidth;
+        timerWrapper.classList.add('is-completed');
+      }
+
+      function tick() {
+        if (!isRunning) return;
+        const now = performance.now();
+        remainingMs = Math.max(0, endTimestamp - now);
+        updateUI();
+
+        if (remainingMs <= 0) {
+          isRunning = false;
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          releaseWakeLock();
+          if (currentLabel !== '小憩') {
+            completedSessions += 1;
+            sessionCountEl.textContent = `今日完成 ${completedSessions} 次`;
+          }
+          playCompletionChime();
+          triggerCompletionEffect();
+          updateUI();
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startTimer() {
+        clearCompletionEffect();
+        if (remainingMs <= 0) {
+          remainingMs = totalSeconds * 1000;
+        }
+        isRunning = true;
+        endTimestamp = performance.now() + remainingMs;
+        requestWakeLock();
+        updateUI();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function pauseTimer() {
+        if (!isRunning) return;
+        isRunning = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        remainingMs = Math.max(0, endTimestamp - performance.now());
+        releaseWakeLock();
+        updateUI();
+      }
+
+      function resetTimer() {
+        clearCompletionEffect();
+        isRunning = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        remainingMs = totalSeconds * 1000;
+        releaseWakeLock();
+        updateUI();
+      }
+
+      function clampCustomMinutes(val) {
+        const parsed = Math.round(Number(val));
+        if (!Number.isFinite(parsed) || parsed < 1) return 1;
+        if (parsed > 180) return 180;
+        return parsed;
+      }
+
+      function setCustomDrawerOpen(open) {
+        customDrawer.classList.toggle('is-open', open);
+        customDrawer.setAttribute('aria-hidden', String(!open));
+      }
+
+      function applyCustomMinutes() {
+        const mins = clampCustomMinutes(customMinutesInput.value);
+        customMinutesInput.value = String(mins);
+        customSubLabel.textContent = `${mins} 分钟`;
+        currentLabel = '专注';
+        totalSeconds = mins * 60;
+        resetTimer();
+      }
+
+      function selectPreset(btn) {
+        const index = Number(btn.dataset.index);
+        const isCustom = btn.dataset.custom === 'true';
+
+        segButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        segPill.style.transform = `translateX(${index * 100}%)`;
+
+        if (isCustom) {
+          setCustomDrawerOpen(true);
+          applyCustomMinutes();
+          setTimeout(() => {
+            customMinutesInput.focus();
+            customMinutesInput.select();
+          }, 180);
+          return;
+        }
+
+        setCustomDrawerOpen(false);
+        const minutes = Number(btn.dataset.minutes);
+        currentLabel = btn.dataset.label || '专注';
+        totalSeconds = minutes * 60;
+        resetTimer();
+      }
+
+      segButtons.forEach((btn) => {
+        btn.addEventListener('click', () => selectPreset(btn));
+      });
+
+      customDecBtn.addEventListener('click', () => {
+        const next = clampCustomMinutes(Number(customMinutesInput.value) - 1);
+        customMinutesInput.value = String(next);
+        applyCustomMinutes();
+      });
+
+      customIncBtn.addEventListener('click', () => {
+        const next = clampCustomMinutes(Number(customMinutesInput.value) + 1);
+        customMinutesInput.value = String(next);
+        applyCustomMinutes();
+      });
+
+      customConfirmBtn.addEventListener('click', () => {
+        applyCustomMinutes();
+        customMinutesInput.blur();
+      });
+
+      customMinutesInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyCustomMinutes();
+          customMinutesInput.blur();
+        }
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        isRunning ? pauseTimer() : startTimer();
+      });
+
+      resetBtn.addEventListener('click', resetTimer);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          isRunning ? pauseTimer() : startTimer();
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetTimer();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        }
+      });
+
+      // =========================
+      // 4. Web Audio API 多场景环境音引擎（保持完整不变）
+      // =========================
+      let audioCtx = null;
+      let pinkBufferCache = null;
+      let crackleBufferCache = null;
+      let activeGraph = null;
+      let currentSound = 'ocean'; // 'ocean' | 'rain' | 'forest' | 'fire'
+      let currentSoundName = '海浪';
+      let isNoiseOn = false;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function getTargetGain() {
+        return Math.max(0.0001, Number(volumeSlider.value) * 0.72);
+      }
+
+      function getPinkNoiseBuffer(ctx) {
+        if (pinkBufferCache) return pinkBufferCache;
+        const durationSec = 6;
+        const bufferSize = ctx.sampleRate * durationSec;
+        const buffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const output = buffer.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+            b6 = white * 0.115926;
+          }
+          const fade = Math.floor(ctx.sampleRate * 0.18);
+          for (let i = 0; i < fade; i++) {
+            const t = i / fade;
+            output[i] = output[i] * t + output[bufferSize - fade + i] * (1 - t);
+          }
+        }
+        pinkBufferCache = buffer;
+        return buffer;
+      }
+
+      function getCrackleBuffer(ctx) {
+        if (crackleBufferCache) return crackleBufferCache;
+        const durationSec = 7;
+        const bufferSize = ctx.sampleRate * durationSec;
+        const buffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const output = buffer.getChannelData(ch);
+          let i = 0;
+          while (i < bufferSize) {
+            if (Math.random() < 0.00055) {
+              const amp = (0.14 + Math.random() * 0.38) * (Math.random() < 0.5 ? 1 : -1);
+              const decayLen = Math.floor(ctx.sampleRate * (0.0015 + Math.random() * 0.004));
+              for (let j = 0; j < decayLen && i + j < bufferSize; j++) {
+                const env = Math.exp((-6 * j) / decayLen);
+                output[i + j] += amp * env * (0.6 + Math.random() * 0.4);
+              }
+              i += decayLen;
+            } else {
+              i++;
+            }
+          }
+        }
+        crackleBufferCache = buffer;
+        return buffer;
+      }
+
+      function buildSoundGraph(ctx, type) {
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.connect(ctx.destination);
+
+        const stoppables = [];
+        const nodes = [master];
+
+        const makePinkSource = (rate = 1) => {
+          const src = ctx.createBufferSource();
+          src.buffer = getPinkNoiseBuffer(ctx);
+          src.loop = true;
+          src.playbackRate.setValueAtTime(rate, now);
+          stoppables.push(src);
+          nodes.push(src);
+          return src;
+        };
+
+        if (type === 'ocean') {
+          const src = makePinkSource(0.95);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(330, now);
+          lp.Q.setValueAtTime(0.65, now);
+
+          const amp = ctx.createGain();
+          amp.gain.setValueAtTime(0.76, now);
+
+          const lfo = ctx.createOscillator();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(0.11, now);
+
+          const lfoFreq = ctx.createGain();
+          lfoFreq.gain.setValueAtTime(215, now);
+
+          const lfoAmp = ctx.createGain();
+          lfoAmp.gain.setValueAtTime(0.28, now);
+
+          lfo.connect(lfoFreq).connect(lp.frequency);
+          lfo.connect(lfoAmp).connect(amp.gain);
+          src.connect(lp).connect(amp).connect(master);
+
+          src.start(now);
+          lfo.start(now);
+          stoppables.push(lfo);
+          nodes.push(lp, amp, lfo, lfoFreq, lfoAmp);
+        } else if (type === 'rain') {
+          const bodySrc = makePinkSource(1.0);
+          const bodyFilter = ctx.createBiquadFilter();
+          bodyFilter.type = 'bandpass';
+          bodyFilter.frequency.setValueAtTime(1080, now);
+          bodyFilter.Q.setValueAtTime(0.42, now);
+
+          const bodyGain = ctx.createGain();
+          bodyGain.gain.setValueAtTime(0.82, now);
+
+          const mistSrc = makePinkSource(1.12);
+          const mistFilter = ctx.createBiquadFilter();
+          mistFilter.type = 'highpass';
+          mistFilter.frequency.setValueAtTime(3400, now);
+
+          const mistGain = ctx.createGain();
+          mistGain.gain.setValueAtTime(0.12, now);
+
+          bodySrc.connect(bodyFilter).connect(bodyGain).connect(master);
+          mistSrc.connect(mistFilter).connect(mistGain).connect(master);
+
+          bodySrc.start(now);
+          mistSrc.start(now);
+          nodes.push(bodyFilter, bodyGain, mistFilter, mistGain);
+        } else if (type === 'forest') {
+          const srcA = makePinkSource(1.0);
+          const bpA = ctx.createBiquadFilter();
+          bpA.type = 'bandpass';
+          bpA.frequency.setValueAtTime(430, now);
+          bpA.Q.setValueAtTime(1.85, now);
+
+          const gainA = ctx.createGain();
+          gainA.gain.setValueAtTime(0.68, now);
+
+          const lfoA = ctx.createOscillator();
+          lfoA.type = 'sine';
+          lfoA.frequency.setValueAtTime(0.075, now);
+          const lfoAGain = ctx.createGain();
+          lfoAGain.gain.setValueAtTime(185, now);
+          lfoA.connect(lfoAGain).connect(bpA.frequency);
+
+          const srcB = makePinkSource(1.06);
+          const bpB = ctx.createBiquadFilter();
+          bpB.type = 'bandpass';
+          bpB.frequency.setValueAtTime(980, now);
+          bpB.Q.setValueAtTime(1.6, now);
+
+          const gainB = ctx.createGain();
+          gainB.gain.setValueAtTime(0.32, now);
+
+          const lfoB = ctx.createOscillator();
+          lfoB.type = 'sine';
+          lfoB.frequency.setValueAtTime(0.13, now);
+          const lfoBGain = ctx.createGain();
+          lfoBGain.gain.setValueAtTime(260, now);
+          lfoB.connect(lfoBGain).connect(bpB.frequency);
+
+          srcA.connect(bpA).connect(gainA).connect(master);
+          srcB.connect(bpB).connect(gainB).connect(master);
+
+          srcA.start(now);
+          srcB.start(now);
+          lfoA.start(now);
+          lfoB.start(now);
+          stoppables.push(lfoA, lfoB);
+          nodes.push(bpA, gainA, lfoA, lfoAGain, bpB, gainB, lfoB, lfoBGain);
+        } else if (type === 'fire') {
+          const rumbleSrc = makePinkSource(0.85);
+          const rumbleLP = ctx.createBiquadFilter();
+          rumbleLP.type = 'lowpass';
+          rumbleLP.frequency.setValueAtTime(175, now);
+          rumbleLP.Q.setValueAtTime(0.8, now);
+
+          const rumbleGain = ctx.createGain();
+          rumbleGain.gain.setValueAtTime(1.15, now);
+
+          const flameLfo = ctx.createOscillator();
+          flameLfo.type = 'sine';
+          flameLfo.frequency.setValueAtTime(0.28, now);
+          const flameMod = ctx.createGain();
+          flameMod.gain.setValueAtTime(0.22, now);
+          flameLfo.connect(flameMod).connect(rumbleGain.gain);
+
+          const crackleSrc = ctx.createBufferSource();
+          crackleSrc.buffer = getCrackleBuffer(ctx);
+          crackleSrc.loop = true;
+
+          const crackleBP = ctx.createBiquadFilter();
+          crackleBP.type = 'bandpass';
+          crackleBP.frequency.setValueAtTime(2350, now);
+          crackleBP.Q.setValueAtTime(1.1, now);
+
+          const crackleGain = ctx.createGain();
+          crackleGain.gain.setValueAtTime(0.32, now);
+
+          rumbleSrc.connect(rumbleLP).connect(rumbleGain).connect(master);
+          crackleSrc.connect(crackleBP).connect(crackleGain).connect(master);
+
+          rumbleSrc.start(now);
+          flameLfo.start(now);
+          crackleSrc.start(now);
+          stoppables.push(flameLfo, crackleSrc);
+          nodes.push(rumbleLP, rumbleGain, flameLfo, flameMod, crackleSrc, crackleBP, crackleGain);
+        }
+
+        master.gain.exponentialRampToValueAtTime(getTargetGain(), now + 0.55);
+
+        return {
+          master,
+          fadeOutAndDispose(fadeSec = 0.45) {
+            const t = ctx.currentTime;
+            try {
+              master.gain.cancelScheduledValues(t);
+              master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+              master.gain.exponentialRampToValueAtTime(0.0001, t + fadeSec);
+            } catch (_) {}
+            setTimeout(() => {
+              stoppables.forEach((s) => {
+                try { s.stop(); } catch (_) {}
+              });
+              nodes.forEach((n) => {
+                try { n.disconnect(); } catch (_) {}
+              });
+            }, Math.ceil(fadeSec * 1000) + 80);
+          }
+        };
+      }
+
+      function switchOrStartNoise() {
+        const ctx = ensureAudioContext();
+        const prev = activeGraph;
+        if (prev) {
+          prev.fadeOutAndDispose(0.45);
+        }
+        activeGraph = buildSoundGraph(ctx, currentSound);
+      }
+
+      function stopActiveNoise() {
+        if (activeGraph) {
+          activeGraph.fadeOutAndDispose(0.4);
+          activeGraph = null;
+        }
+      }
+
+      function playCompletionChime() {
+        try {
+          const ctx = ensureAudioContext();
+          const notes = [523.25, 659.25, 783.99];
+          const now = ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.1, now + idx * 0.15 + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 2.0);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.15);
+            osc.stop(now + idx * 0.15 + 2.05);
+          });
+        } catch (_) {}
+      }
+
+      function updateAmbientStatusText() {
+        ambientStatus.textContent = isNoiseOn
+          ? `正在播放 · ${currentSoundName}`
+          : `已关闭 · ${currentSoundName}`;
+      }
+
+      function syncVolumeTrack() {
+        const pct = `${Math.round(Number(volumeSlider.value) * 100)}%`;
+        document.documentElement.style.setProperty('--vol-pct', pct);
+      }
+
+      noiseToggle.addEventListener('change', () => {
+        isNoiseOn = noiseToggle.checked;
+        ambientPanel.classList.toggle('is-on', isNoiseOn);
+        updateAmbientStatusText();
+        if (isNoiseOn) {
+          switchOrStartNoise();
+        } else {
+          stopActiveNoise();
+        }
+      });
+
+      soundChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const mode = chip.dataset.sound;
+          const index = Number(chip.dataset.index);
+          currentSoundName = chip.dataset.name || chip.textContent.trim();
+
+          soundChips.forEach((c) => {
+            const active = c === chip;
+            c.classList.toggle('active', active);
+            c.setAttribute('aria-checked', String(active));
+          });
+          soundPill.style.transform = `translateX(${index * 100}%)`;
+
+          const changed = mode !== currentSound;
+          currentSound = mode;
+          updateAmbientStatusText();
+
+          if (isNoiseOn && changed) {
+            switchOrStartNoise();
+          }
+        });
+      });
+
+      volumeSlider.addEventListener('input', () => {
+        syncVolumeTrack();
+        if (audioCtx && activeGraph && isNoiseOn) {
+          activeGraph.master.gain.setTargetAtTime(getTargetGain(), audioCtx.currentTime, 0.06);
+        }
+      });
+
+      // 初始化渲染
+      syncFullscreenUI();
+      syncVolumeTrack();
+      updateAmbientStatusText();
+      updateUI();
+
+      // =========================
+      // 5. 注册 PWA Service Worker（离线秒开支持）
+      // =========================
+      if (
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1')
+      ) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

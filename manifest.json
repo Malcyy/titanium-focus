@@ -1,0 +1,19 @@
+{
+  "name": "Titanium Focus",
+  "short_name": "Titanium",
+  "description": "极简白色钛金属液态玻璃番茄钟与环境白噪音",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

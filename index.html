@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090a0c" />
+  <meta name="theme-color" content="#090a0c" id="themeColorMeta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -37,6 +37,285 @@
       --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.32, 1.24, 0.52, 1);
       --vol-pct: 38%;
+    }
+
+    /* =========================
+       浅色模式：iPhone 白色钛金属珍珠银白 + 雾白液态玻璃
+       ========================= */
+    :root[data-theme="light"] {
+      --bg-graphite-deep: #e8ecf2;
+      --bg-graphite-mid: #dfe4ec;
+      --bg-graphite-soft: #d5dce6;
+
+      --titanium-white: #14171d;
+      --titanium-pearl: #2c3340;
+      --titanium-silver: #5e6878;
+      --text-primary: rgba(20, 24, 32, 0.94);
+      --text-secondary: rgba(34, 40, 52, 0.66);
+      --text-muted: rgba(46, 54, 68, 0.48);
+
+      --glass-fill: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(246, 249, 254, 0.48) 46%,
+        rgba(235, 240, 248, 0.36) 100%
+      );
+    }
+
+    :root[data-theme="light"] .backdrop {
+      background:
+        radial-gradient(115% 90% at 15% 5%, #f7f9fc 0%, transparent 58%),
+        radial-gradient(105% 85% at 88% 15%, #dce3ee 0%, transparent 56%),
+        radial-gradient(120% 100% at 50% 100%, #cfd7e4 0%, #e7ebf2 74%);
+    }
+
+    :root[data-theme="light"] .liquid-orb {
+      mix-blend-mode: normal;
+    }
+
+    :root[data-theme="light"] .orb-silver-top {
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(232, 238, 248, 0.45) 48%,
+        transparent 72%
+      );
+    }
+
+    :root[data-theme="light"] .orb-pearl-bottom {
+      background: radial-gradient(
+        circle,
+        rgba(182, 194, 212, 0.52) 0%,
+        rgba(205, 214, 228, 0.24) 50%,
+        transparent 74%
+      );
+    }
+
+    :root[data-theme="light"] .orb-titanium-sweep {
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(218, 225, 236, 0.28) 52%,
+        transparent 75%
+      );
+    }
+
+    :root[data-theme="light"] .noise-overlay {
+      opacity: 0.032;
+      mix-blend-mode: multiply;
+    }
+
+    :root[data-theme="light"] .top-action-btn {
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--text-secondary);
+      box-shadow:
+        0 10px 24px -8px rgba(24, 34, 52, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+        inset 0 1px 0.5px rgba(255, 255, 255, 1);
+    }
+
+    :root[data-theme="light"] .top-action-btn:hover {
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--titanium-white);
+    }
+
+    :root[data-theme="light"] .card {
+      box-shadow:
+        0 34px 76px -20px rgba(28, 38, 56, 0.16),
+        0 12px 28px -10px rgba(28, 38, 56, 0.09),
+        inset 0 1.8px 1px rgba(255, 255, 255, 0.96),
+        inset 1px 0 1px rgba(255, 255, 255, 0.6),
+        inset 0 -1.5px 2px rgba(164, 176, 194, 0.28),
+        inset 0 0 34px rgba(255, 255, 255, 0.28);
+    }
+
+    :root[data-theme="light"] .card::before {
+      background: linear-gradient(
+        136deg,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(255, 255, 255, 0.58) 26%,
+        rgba(176, 186, 202, 0.22) 54%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+    }
+
+    :root[data-theme="light"] .brand-dot {
+      background: linear-gradient(135deg, #252b36, #7a8596);
+      box-shadow: 0 0 8px rgba(30, 38, 52, 0.22);
+    }
+
+    :root[data-theme="light"] .session-badge {
+      background: rgba(24, 32, 46, 0.06);
+      color: var(--text-secondary);
+      box-shadow: inset 0 0 0 1px rgba(24, 32, 46, 0.08);
+    }
+
+    :root[data-theme="light"] .session-badge:hover {
+      background: rgba(24, 32, 46, 0.11);
+      color: var(--titanium-white);
+    }
+
+    :root[data-theme="light"] .segmented,
+    :root[data-theme="light"] .sound-capsule,
+    :root[data-theme="light"] .custom-inner {
+      background: rgba(28, 36, 50, 0.075);
+      box-shadow:
+        inset 0 1.5px 3px rgba(24, 32, 46, 0.09),
+        inset 0 0 0 1px rgba(24, 32, 46, 0.05),
+        0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    :root[data-theme="light"] .segmented-pill,
+    :root[data-theme="light"] .sound-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 247, 252, 0.86) 100%);
+      box-shadow:
+        0 4px 14px rgba(24, 34, 52, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    :root[data-theme="light"] .seg-btn.active .seg-sub {
+      color: rgba(28, 34, 46, 0.62);
+    }
+
+    :root[data-theme="light"] .ring-track {
+      stroke: rgba(24, 32, 46, 0.09);
+    }
+
+    :root[data-theme="light"] .ring-progress {
+      stroke: url(#titaniumRingGradientLight);
+      filter: drop-shadow(0 0 8px rgba(34, 44, 62, 0.16));
+    }
+
+    :root[data-theme="light"] body.is-running .ring-progress {
+      animation: ringGlowBreatheLight 6.5s ease-in-out infinite;
+    }
+
+    @keyframes ringGlowBreatheLight {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(34, 44, 62, 0.12)); }
+      50%      { filter: drop-shadow(0 0 14px rgba(34, 44, 62, 0.34)); }
+    }
+
+    :root[data-theme="light"] .time-display {
+      text-shadow: 0 4px 18px rgba(255, 255, 255, 0.65);
+    }
+
+    :root[data-theme="light"] .btn-primary {
+      background: linear-gradient(180deg, #252a34 0%, #14171d 100%);
+      color: #f6f8fb;
+      box-shadow:
+        0 12px 24px -8px rgba(20, 26, 38, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    :root[data-theme="light"] .btn-primary:hover {
+      background: linear-gradient(180deg, #2e3440 0%, #1a1e26 100%);
+    }
+
+    :root[data-theme="light"] .btn-primary.is-running {
+      background: rgba(255, 255, 255, 0.65);
+      color: #161a22;
+      box-shadow:
+        0 8px 18px -6px rgba(24, 34, 52, 0.14),
+        inset 0 0 0 1px rgba(24, 32, 46, 0.12);
+    }
+
+    :root[data-theme="light"] .btn-icon,
+    :root[data-theme="light"] .step-btn,
+    :root[data-theme="light"] .sound-icon {
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--text-secondary);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+        inset 0 0 0 1px rgba(24, 32, 46, 0.08);
+    }
+
+    :root[data-theme="light"] .ambient-panel.is-on .sound-icon {
+      background: rgba(22, 26, 34, 0.88);
+      color: #f6f8fb;
+      box-shadow: 0 4px 12px rgba(20, 26, 38, 0.2);
+    }
+
+    :root[data-theme="light"] .custom-confirm-btn {
+      background: linear-gradient(180deg, #252a34 0%, #14171d 100%);
+      color: #f6f8fb;
+    }
+
+    :root[data-theme="light"] .switch-track {
+      background: rgba(24, 32, 46, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(24, 32, 46, 0.08);
+    }
+
+    :root[data-theme="light"] .switch input:checked + .switch-track {
+      background: linear-gradient(135deg, #2b313d, #161920);
+      box-shadow: inset 0 0 0 1px rgba(20, 24, 32, 0.3);
+    }
+
+    :root[data-theme="light"] .switch input:checked + .switch-track::after {
+      background: #ffffff;
+    }
+
+    :root[data-theme="light"] .volume-slider {
+      background: linear-gradient(
+        to right,
+        rgba(24, 30, 42, 0.78) 0%,
+        rgba(24, 30, 42, 0.78) var(--vol-pct),
+        rgba(24, 30, 42, 0.14) var(--vol-pct),
+        rgba(24, 30, 42, 0.14) 100%
+      );
+    }
+
+    :root[data-theme="light"] .ambient-panel {
+      border-top-color: rgba(24, 32, 46, 0.09);
+    }
+
+    :root[data-theme="light"] .col-controls::before {
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(24, 32, 46, 0.14) 18%,
+        rgba(24, 32, 46, 0.14) 82%,
+        transparent 100%
+      );
+    }
+
+    :root[data-theme="light"] .header::after,
+    :root[data-theme="light"] .ambient-panel::before {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(24, 32, 46, 0.12) 14%,
+        rgba(24, 32, 46, 0.12) 86%,
+        transparent 100%
+      );
+    }
+
+    :root[data-theme="light"] .hint {
+      color: rgba(24, 32, 46, 0.34);
+    }
+
+    :root[data-theme="light"] .stats-popover {
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 246, 252, 0.76) 100%);
+      box-shadow:
+        0 32px 72px -16px rgba(24, 34, 52, 0.22),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 0 0 1px rgba(24, 32, 46, 0.08);
+    }
+
+    :root[data-theme="light"] .stat-tile {
+      background: rgba(24, 32, 46, 0.05);
+      box-shadow: inset 0 0 0 1px rgba(24, 32, 46, 0.06);
+    }
+
+    :root[data-theme="light"] .bar-track {
+      background: rgba(24, 32, 46, 0.08);
+    }
+
+    :root[data-theme="light"] .bar-fill {
+      background: linear-gradient(180deg, #252b36 0%, #6c7788 100%);
+    }
+
+    :root[data-theme="light"] .bar-col.is-today .bar-fill {
+      background: linear-gradient(180deg, #11141a 0%, #3a4250 100%);
     }
 
     * {
@@ -179,13 +458,19 @@
     }
 
     /* =========================
-       右上角：沉浸式真全屏切换按钮
+       右上角悬浮操作组：昼夜主题 + 沉浸式真全屏
        ========================= */
-    .fullscreen-btn {
+    .top-actions {
       position: fixed;
       top: max(20px, calc(env(safe-area-inset-top) + 8px));
       right: max(20px, calc(env(safe-area-inset-right) + 8px));
       z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-action-btn {
       width: 42px;
       height: 42px;
       border-radius: 50%;
@@ -203,13 +488,13 @@
         inset 0 0 0 1px rgba(255, 255, 255, 0.18),
         inset 0 1px 0.5px rgba(255, 255, 255, 0.32);
       transition:
-        transform 0.26s var(--ease-apple),
+        transform 0.26s var(--ease-spring),
         background 0.26s var(--ease-apple),
         color 0.26s ease,
         box-shadow 0.26s ease;
     }
 
-    .fullscreen-btn:hover {
+    .top-action-btn:hover {
       background: rgba(255, 255, 255, 0.16);
       color: var(--titanium-white);
       transform: translateY(-1px) scale(1.03);
@@ -219,11 +504,11 @@
         inset 0 1px 0.5px rgba(255, 255, 255, 0.48);
     }
 
-    .fullscreen-btn:active {
+    .top-action-btn:active {
       transform: scale(0.93);
     }
 
-    .fullscreen-btn.is-fullscreen {
+    .top-action-btn.is-fullscreen {
       background: rgba(255, 255, 255, 0.14);
       color: var(--titanium-white);
     }
@@ -412,19 +697,42 @@
     }
 
     .session-badge {
-      font-size: 12px;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
       letter-spacing: 0.02em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition:
+        background 0.22s ease,
+        color 0.22s ease,
+        transform 0.2s var(--ease-spring);
+    }
+
+    .session-badge:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--titanium-white);
+    }
+
+    .session-badge:active {
+      transform: scale(0.95);
     }
 
     /* =========================
-       Apple iOS 26 液态玻璃可拖动胶囊时长滑块
+       Apple iOS 26 液态玻璃可拖动胶囊时长滑块（含 5 档：25/45/5/自定义/正计时）
        ========================= */
     .segmented {
       position: relative;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 4px;
       border-radius: 999px;
       background: rgba(8, 10, 14, 0.36);
@@ -444,7 +752,7 @@
       position: absolute;
       top: 4px;
       left: 4px;
-      width: calc((100% - 8px) / 4);
+      width: calc((100% - 8px) / 5);
       height: calc(100% - 8px);
       border-radius: 999px;
       background: linear-gradient(
@@ -488,9 +796,9 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      padding: 8px 4px;
+      padding: 8px 2px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: inherit;
       transition:
@@ -746,6 +1054,16 @@
       }
     }
 
+    /* 正计时（Flow Mode）运行中：环形流转呼吸 */
+    .timer-wrapper.is-flow-running .progress-svg {
+      animation: flowOrbit 18s linear infinite;
+    }
+
+    @keyframes flowOrbit {
+      from { transform: rotate(-90deg); }
+      to   { transform: rotate(270deg); }
+    }
+
     .timer-wrapper.is-completed .ring-progress {
       filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.62));
     }
@@ -758,7 +1076,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      padding: 0 22px;
     }
 
     .time-display {
@@ -782,6 +1101,72 @@
       letter-spacing: 0.07em;
       color: var(--text-secondary);
       transition: opacity 0.3s ease, color 0.3s ease;
+    }
+
+    /* 极淡可编辑任务标签 */
+    .task-tag-wrap {
+      margin-top: 2px;
+      max-width: 176px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .task-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      text-align: center;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      outline: none;
+      text-overflow: ellipsis;
+      transition:
+        background 0.22s ease,
+        color 0.22s ease;
+    }
+
+    .task-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .task-input:hover,
+    .task-input:focus {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    :root[data-theme="light"] .task-input:hover,
+    :root[data-theme="light"] .task-input:focus {
+      background: rgba(24, 32, 46, 0.06);
+    }
+
+    .task-display-running {
+      display: none;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      max-width: 176px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    body.is-running .task-tag-wrap.has-task .task-input {
+      display: none;
+    }
+
+    body.is-running .task-tag-wrap.has-task .task-display-running {
+      display: block;
+    }
+
+    body.is-running .task-tag-wrap:not(.has-task) {
+      opacity: 0.35;
     }
 
     .timer-wrapper.is-completed .status-text {
@@ -1322,16 +1707,30 @@
     body.is-fullscreen .segmented-pill {
       top: 5px;
       left: 5px;
-      width: calc((100% - 10px) / 4);
+      width: calc((100% - 10px) / 5);
       height: calc(100% - 10px);
       border-radius: 999px;
     }
 
     :fullscreen .seg-btn,
     body.is-fullscreen .seg-btn {
-      padding: 12px 6px;
-      font-size: 13.5px;
-      gap: 4px;
+      padding: 11px 4px;
+      font-size: 13px;
+      gap: 3px;
+    }
+
+    :fullscreen .task-tag-wrap,
+    body.is-fullscreen .task-tag-wrap,
+    :fullscreen .task-display-running,
+    body.is-fullscreen .task-display-running {
+      max-width: 240px;
+    }
+
+    :fullscreen .task-input,
+    :fullscreen .task-display-running,
+    body.is-fullscreen .task-input,
+    body.is-fullscreen .task-display-running {
+      font-size: 13px;
     }
 
     :fullscreen .seg-btn .seg-sub,
@@ -1469,9 +1868,13 @@
           max(18px, env(safe-area-inset-left));
       }
 
-      .fullscreen-btn {
+      .top-actions {
         top: max(10px, env(safe-area-inset-top));
         right: max(12px, env(safe-area-inset-right));
+        gap: 8px;
+      }
+
+      .top-action-btn {
         width: 36px;
         height: 36px;
       }
@@ -1604,19 +2007,30 @@
       .segmented-pill {
         top: 3px;
         left: 3px;
-        width: calc((100% - 6px) / 4);
+        width: calc((100% - 6px) / 5);
         height: calc(100% - 6px);
         border-radius: 999px;
       }
 
       .seg-btn {
-        padding: 6px 2px;
-        font-size: 11.5px;
+        padding: 5px 1px;
+        font-size: 11px;
         gap: 1px;
       }
 
       .seg-btn .seg-sub {
-        font-size: 9px;
+        font-size: 8.5px;
+      }
+
+      .task-tag-wrap {
+        max-width: 128px;
+        margin-top: 0;
+      }
+
+      .task-input,
+      .task-display-running {
+        font-size: 10px;
+        padding: 1px 4px;
       }
 
       .custom-drawer.is-open {
@@ -1750,23 +2164,26 @@
           max(24px, calc(env(safe-area-inset-bottom) + 16px))
           max(16px, env(safe-area-inset-left));
       }
-      .fullscreen-btn {
+      .top-actions {
         top: max(12px, calc(env(safe-area-inset-top) + 6px));
         right: max(14px, calc(env(safe-area-inset-right) + 6px));
+        gap: 8px;
+      }
+      .top-action-btn {
         width: 38px;
         height: 38px;
       }
       .card {
-        padding: 24px 20px 22px;
+        padding: 24px 18px 22px;
         border-radius: 38px;
         gap: 18px;
       }
       .seg-btn {
-        padding: 8px 2px;
-        font-size: 12px;
+        padding: 8px 1px;
+        font-size: 11.5px;
       }
       .seg-btn .seg-sub {
-        font-size: 9.5px;
+        font-size: 9px;
       }
       .custom-input {
         font-size: 16px; /* 防止 iOS Safari 聚焦输入框时自动缩放页面 */
@@ -1804,6 +2221,221 @@
         display: none;
       }
     }
+    /* =========================
+       极简液态玻璃统计浮层（7日柱状图 + 自动休息开关）
+       ========================= */
+    .stats-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 7, 11, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-apple);
+    }
+
+    .stats-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stats-popover {
+      width: 100%;
+      max-width: 368px;
+      padding: 24px 22px 20px;
+      border-radius: 34px;
+      background: linear-gradient(150deg, rgba(32, 36, 44, 0.86) 0%, rgba(16, 18, 24, 0.88) 100%);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      box-shadow:
+        0 34px 80px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1.4px 1px rgba(255, 255, 255, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transform: scale(0.94) translateY(8px);
+      transition: transform 0.34s var(--ease-spring);
+    }
+
+    .stats-overlay.is-open .stats-popover {
+      transform: scale(1) translateY(0);
+    }
+
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stats-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+    }
+
+    .stats-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .stats-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--titanium-white);
+    }
+
+    .stats-close:active {
+      transform: scale(0.92);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      padding: 12px 8px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--titanium-white);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .chart-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-caption {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bar-chart {
+      height: 92px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      padding-top: 14px;
+    }
+
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .bar-min {
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      height: 12px;
+      line-height: 12px;
+    }
+
+    .bar-track {
+      width: 14px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(240, 244, 250, 0.72) 0%, rgba(164, 174, 190, 0.42) 100%);
+      transition: height 0.5s var(--ease-apple);
+      min-height: 0;
+    }
+
+    .bar-col.is-today .bar-fill {
+      background: linear-gradient(180deg, #ffffff 0%, #c4ccd8 100%);
+    }
+
+    .bar-col.is-today .bar-day {
+      color: var(--titanium-white);
+      font-weight: 500;
+    }
+
+    .bar-day {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .stats-pref-row {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    :root[data-theme="light"] .stats-pref-row {
+      border-top-color: rgba(24, 32, 46, 0.09);
+    }
+
+    .stats-pref-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stats-pref-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .stats-pref-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
     /* iOS Safari 原生 switch 触感代理（视觉完全隐藏） */
     .ios-haptic-proxy {
       position: fixed;
@@ -1825,27 +2457,54 @@
   </div>
   <div class="noise-overlay" aria-hidden="true"></div>
 
-  <!-- 右上角：沉浸式真全屏切换按钮 -->
-  <button
-    class="fullscreen-btn"
-    id="fullscreenBtn"
-    type="button"
-    title="进入沉浸全屏 (F)"
-    aria-label="进入沉浸全屏"
-  >
-    <svg id="fsEnterIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="15 3 21 3 21 9"/>
-      <polyline points="9 21 3 21 3 15"/>
-      <line x1="21" y1="3" x2="14" y2="10"/>
-      <line x1="3" y1="21" x2="10" y2="14"/>
-    </svg>
-    <svg id="fsExitIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
-      <polyline points="4 14 10 14 10 20"/>
-      <polyline points="20 10 14 10 14 4"/>
-      <line x1="14" y1="10" x2="21" y2="3"/>
-      <line x1="3" y1="21" x2="10" y2="14"/>
-    </svg>
-  </button>
+  <!-- 右上角悬浮操作组：昼夜主题切换 + 沉浸式真全屏 -->
+  <div class="top-actions">
+    <button
+      class="top-action-btn"
+      id="themeToggleBtn"
+      type="button"
+      title="切换昼夜主题"
+      aria-label="切换昼夜主题"
+    >
+      <!-- 深色模式显示太阳（点击切浅色） -->
+      <svg id="themeSunIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <line x1="12" y1="2.5" x2="12" y2="5"/>
+        <line x1="12" y1="19" x2="12" y2="21.5"/>
+        <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/>
+        <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/>
+        <line x1="2.5" y1="12" x2="5" y2="12"/>
+        <line x1="19" y1="12" x2="21.5" y2="12"/>
+        <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/>
+        <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/>
+      </svg>
+      <!-- 浅色模式显示月亮（点击切深色） -->
+      <svg id="themeMoonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+
+    <button
+      class="top-action-btn fullscreen-btn"
+      id="fullscreenBtn"
+      type="button"
+      title="进入沉浸全屏 (F)"
+      aria-label="进入沉浸全屏"
+    >
+      <svg id="fsEnterIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9"/>
+        <polyline points="9 21 3 21 3 15"/>
+        <line x1="21" y1="3" x2="14" y2="10"/>
+        <line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+      <svg id="fsExitIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20"/>
+        <polyline points="20 10 14 10 14 4"/>
+        <line x1="14" y1="10" x2="21" y2="3"/>
+        <line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+    </button>
+  </div>
 
   <main class="stage">
     <section class="card" id="appCard" aria-label="极简番茄钟">
@@ -1861,6 +2520,11 @@
                 <stop offset="52%" stop-color="#d8dee7" />
                 <stop offset="100%" stop-color="#9ca5b3" />
               </linearGradient>
+              <linearGradient id="titaniumRingGradientLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#191e26" />
+                <stop offset="52%" stop-color="#535d6e" />
+                <stop offset="100%" stop-color="#8b96a8" />
+              </linearGradient>
             </defs>
             <circle class="ring-track" cx="122" cy="122" r="108" />
             <circle class="ring-progress" id="progressRing" cx="122" cy="122" r="108" />
@@ -1868,6 +2532,17 @@
           <div class="timer-center">
             <div class="time-display" id="timeDisplay" aria-live="off">25:00</div>
             <div class="status-text" id="statusText">准备开始专注</div>
+            <div class="task-tag-wrap" id="taskTagWrap">
+              <input
+                class="task-input"
+                id="taskInput"
+                type="text"
+                maxlength="24"
+                placeholder="+ 添加专注目标…"
+                aria-label="当前专注目标"
+              />
+              <span class="task-display-running" id="taskDisplayRunning"></span>
+            </div>
           </div>
         </div>
 
@@ -1900,28 +2575,37 @@
             <span class="brand-dot"></span>
             <span>Titanium Focus</span>
           </div>
-          <span class="session-badge" id="sessionCount">今日完成 0 次</span>
+          <button class="session-badge" id="sessionCountBtn" type="button" title="查看专注统计与偏好">
+            <span id="sessionCount">今日完成 0 次</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
         </header>
 
-        <!-- 时长快捷切换 + 自定义时间 -->
+        <!-- 时长快捷切换 + 自定义时间 + 正计时心流 -->
         <div class="preset-group">
-          <div class="segmented" role="tablist" aria-label="计时时长选择">
+          <div class="segmented" role="tablist" aria-label="计时模式选择">
             <div class="segmented-pill" id="segPill"></div>
             <button class="seg-btn active" role="tab" aria-selected="true" data-minutes="25" data-index="0" data-label="专注">
-              <span>25 分钟</span>
+              <span>25 分</span>
               <span class="seg-sub">经典专注</span>
             </button>
             <button class="seg-btn" role="tab" aria-selected="false" data-minutes="45" data-index="1" data-label="深度">
-              <span>45 分钟</span>
+              <span>45 分</span>
               <span class="seg-sub">深度心流</span>
             </button>
             <button class="seg-btn" role="tab" aria-selected="false" data-minutes="5" data-index="2" data-label="小憩">
-              <span>5 分钟</span>
+              <span>5 分</span>
               <span class="seg-sub">片刻小憩</span>
             </button>
-            <button class="seg-btn" role="tab" aria-selected="false" data-custom="true" data-index="3" data-label="自定义专注" id="customTabBtn">
+            <button class="seg-btn" role="tab" aria-selected="false" data-custom="true" data-index="3" data-label="专注" id="customTabBtn">
               <span>自定义</span>
               <span class="seg-sub" id="customSubLabel">1~180 分</span>
+            </button>
+            <button class="seg-btn" role="tab" aria-selected="false" data-flow="true" data-index="4" data-label="心流">
+              <span>正计时</span>
+              <span class="seg-sub">自由心流</span>
             </button>
           </div>
 
@@ -2000,6 +2684,50 @@
 
   <div class="hint">空格键 开始 / 暂停 · R 键 重置 · F 键 沉浸全屏</div>
 
+  <!-- 极简专注统计与偏好浮层 -->
+  <div class="stats-overlay" id="statsOverlay" aria-hidden="true">
+    <div class="stats-popover" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="stats-head">
+        <span class="stats-title" id="statsTitle">专注统计</span>
+        <button class="stats-close" id="statsCloseBtn" type="button" aria-label="关闭统计">×</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <span class="stat-val" id="statTodayMin">0</span>
+          <span class="stat-lbl">今日分钟</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-val" id="statTodayCount">0</span>
+          <span class="stat-lbl">完成轮次</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-val" id="statStreakDays">0</span>
+          <span class="stat-lbl">连续天数</span>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-caption">
+          <span>近 7 天专注时长（分钟）</span>
+          <span id="statWeekTotal">累计 0 分</span>
+        </div>
+        <div class="bar-chart" id="statsBarChart"></div>
+      </div>
+
+      <div class="stats-pref-row">
+        <div class="stats-pref-meta">
+          <span class="stats-pref-title">自动衔接休息</span>
+          <span class="stats-pref-sub">专注完成后自动进入 5 分钟小憩并轻柔调低底噪</span>
+        </div>
+        <label class="switch" aria-label="开关自动衔接休息">
+          <input type="checkbox" id="autoRestToggle" />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
   <!-- iOS Safari 原生 switch 震动代理 -->
   <label class="ios-haptic-proxy" id="iosHapticLabel" aria-hidden="true">
     <input type="checkbox" switch id="iosHapticSwitch" tabindex="-1" />
@@ -2024,12 +2752,30 @@
       const progressRing = document.getElementById('progressRing');
       const timeDisplay = document.getElementById('timeDisplay');
       const statusText = document.getElementById('statusText');
+      const taskTagWrap = document.getElementById('taskTagWrap');
+      const taskInput = document.getElementById('taskInput');
+      const taskDisplayRunning = document.getElementById('taskDisplayRunning');
+      const sessionCountBtn = document.getElementById('sessionCountBtn');
       const sessionCountEl = document.getElementById('sessionCount');
       const toggleBtn = document.getElementById('toggleBtn');
       const toggleText = document.getElementById('toggleText');
       const playIcon = document.getElementById('playIcon');
       const pauseIcon = document.getElementById('pauseIcon');
       const resetBtn = document.getElementById('resetBtn');
+
+      const themeColorMeta = document.getElementById('themeColorMeta');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeSunIcon = document.getElementById('themeSunIcon');
+      const themeMoonIcon = document.getElementById('themeMoonIcon');
+
+      const statsOverlay = document.getElementById('statsOverlay');
+      const statsCloseBtn = document.getElementById('statsCloseBtn');
+      const statTodayMinEl = document.getElementById('statTodayMin');
+      const statTodayCountEl = document.getElementById('statTodayCount');
+      const statStreakDaysEl = document.getElementById('statStreakDays');
+      const statWeekTotalEl = document.getElementById('statWeekTotal');
+      const statsBarChart = document.getElementById('statsBarChart');
+      const autoRestToggle = document.getElementById('autoRestToggle');
 
       const fullscreenBtn = document.getElementById('fullscreenBtn');
       const fsEnterIcon = document.getElementById('fsEnterIcon');
@@ -2049,11 +2795,237 @@
 
       let totalSeconds = 25 * 60;
       let remainingMs = totalSeconds * 1000;
+      let isFlowMode = false;
+      let flowElapsedMs = 0;
+      let flowStartTimestamp = null;
       let currentLabel = '专注';
       let isRunning = false;
       let endTimestamp = null;
       let rafId = null;
-      let completedSessions = 0;
+      let autoRestTimer = null;
+      let noiseDuckedForRest = false;
+
+      // =========================
+      // 1.2 本地持久化：昼夜主题、专注统计、任务标签、自动休息
+      // =========================
+      const STORAGE_KEYS = {
+        stats: 'titanium_focus_stats_v1',
+        task: 'titanium_focus_task_v1',
+        theme: 'titanium_focus_theme_v1',
+        autoRest: 'titanium_focus_autorest_v1'
+      };
+
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.stats);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.days === 'object') return parsed;
+          }
+        } catch (_) {}
+        return { days: {} };
+      }
+
+      function saveStats(stats) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
+        } catch (_) {}
+      }
+
+      function recordFocusSession(minutes) {
+        const mins = Math.max(1, Math.round(minutes));
+        const stats = loadStats();
+        const todayKey = getDateKey();
+        if (!stats.days[todayKey]) {
+          stats.days[todayKey] = { sessions: 0, minutes: 0 };
+        }
+        stats.days[todayKey].sessions += 1;
+        stats.days[todayKey].minutes += mins;
+        saveStats(stats);
+        renderStatsUI();
+      }
+
+      function computeStreak(daysMap) {
+        let streak = 0;
+        const cursor = new Date();
+        const todayKey = getDateKey(cursor);
+        // 若今天尚未打卡，则从昨天起算连续天数，避免白天中途归零
+        if (!daysMap[todayKey] || daysMap[todayKey].minutes <= 0) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        while (true) {
+          const key = getDateKey(cursor);
+          if (daysMap[key] && daysMap[key].minutes > 0) {
+            streak += 1;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderStatsUI() {
+        const stats = loadStats();
+        const todayKey = getDateKey();
+        const todayData = stats.days[todayKey] || { sessions: 0, minutes: 0 };
+        const streak = computeStreak(stats.days);
+
+        sessionCountEl.textContent = `今日完成 ${todayData.sessions} 次`;
+        statTodayMinEl.textContent = String(todayData.minutes);
+        statTodayCountEl.textContent = String(todayData.sessions);
+        statStreakDaysEl.textContent = String(streak);
+
+        // 构建近 7 天柱状图
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        const last7 = [];
+        let maxMin = 25;
+        let weekTotal = 0;
+
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = getDateKey(d);
+          const mins = (stats.days[key] && stats.days[key].minutes) || 0;
+          weekTotal += mins;
+          if (mins > maxMin) maxMin = mins;
+          last7.push({
+            label: i === 0 ? '今' : weekdays[d.getDay()],
+            minutes: mins,
+            isToday: i === 0
+          });
+        }
+
+        statWeekTotalEl.textContent = `累计 ${weekTotal} 分`;
+        statsBarChart.innerHTML = '';
+        last7.forEach((item) => {
+          const col = document.createElement('div');
+          col.className = `bar-col${item.isToday ? ' is-today' : ''}`;
+          const pct = item.minutes > 0 ? Math.max(10, Math.round((item.minutes / maxMin) * 100)) : 0;
+          col.innerHTML = `
+            <span class="bar-min">${item.minutes > 0 ? item.minutes : ''}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="height:${pct}%"></div>
+            </div>
+            <span class="bar-day">${item.label}</span>
+          `;
+          statsBarChart.appendChild(col);
+        });
+      }
+
+      function openStatsPopover() {
+        renderStatsUI();
+        statsOverlay.classList.add('is-open');
+        statsOverlay.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeStatsPopover() {
+        statsOverlay.classList.remove('is-open');
+        statsOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      sessionCountBtn.addEventListener('click', () => {
+        triggerHaptic('tap');
+        openStatsPopover();
+      });
+
+      statsCloseBtn.addEventListener('click', () => {
+        triggerHaptic('tap');
+        closeStatsPopover();
+      });
+
+      statsOverlay.addEventListener('click', (e) => {
+        if (e.target === statsOverlay) {
+          closeStatsPopover();
+        }
+      });
+
+      // 自动休息偏好
+      let autoRestEnabled = false;
+      try {
+        autoRestEnabled = localStorage.getItem(STORAGE_KEYS.autoRest) === 'true';
+      } catch (_) {}
+      autoRestToggle.checked = autoRestEnabled;
+      autoRestToggle.addEventListener('change', () => {
+        triggerHaptic('tap');
+        autoRestEnabled = autoRestToggle.checked;
+        try {
+          localStorage.setItem(STORAGE_KEYS.autoRest, String(autoRestEnabled));
+        } catch (_) {}
+      });
+
+      // 当前任务标签持久化
+      function syncTaskTagUI() {
+        const val = taskInput.value.trim();
+        taskTagWrap.classList.toggle('has-task', Boolean(val));
+        taskDisplayRunning.textContent = val ? `正在专注：${val}` : '';
+      }
+
+      try {
+        const savedTask = localStorage.getItem(STORAGE_KEYS.task);
+        if (savedTask) taskInput.value = savedTask;
+      } catch (_) {}
+      syncTaskTagUI();
+
+      function commitTaskInput() {
+        const val = taskInput.value.trim();
+        taskInput.value = val;
+        try {
+          localStorage.setItem(STORAGE_KEYS.task, val);
+        } catch (_) {}
+        syncTaskTagUI();
+      }
+
+      taskInput.addEventListener('blur', commitTaskInput);
+      taskInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          triggerHaptic('tap');
+          commitTaskInput();
+          taskInput.blur();
+        }
+      });
+
+      // 昼夜光影主题切换（默认跟随系统，记住用户选择）
+      let currentTheme = 'dark';
+      function applyTheme(theme, persist = false) {
+        currentTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeSunIcon.style.display = currentTheme === 'dark' ? 'block' : 'none';
+        themeMoonIcon.style.display = currentTheme === 'light' ? 'block' : 'none';
+        themeToggleBtn.title = currentTheme === 'dark' ? '切换浅色珍珠银白主题' : '切换深邃石墨主题';
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', currentTheme === 'light' ? '#e8ecf2' : '#090a0c');
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.theme, currentTheme);
+          } catch (_) {}
+        }
+      }
+
+      (() => {
+        let savedTheme = null;
+        try { savedTheme = localStorage.getItem(STORAGE_KEYS.theme); } catch (_) {}
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          applyTheme(savedTheme, false);
+        } else {
+          const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          applyTheme(prefersLight ? 'light' : 'dark', false);
+        }
+      })();
+
+      themeToggleBtn.addEventListener('click', () => {
+        triggerHaptic('tap');
+        applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+      });
 
       // =========================
       // 1.5 全站统一触感震动与极轻微音效反馈（兼顾 Android 与 iPhone）
@@ -2218,23 +3190,33 @@
       // 3. 倒计时核心逻辑（保持原逻辑不变）
       // =========================
       function formatTime(ms) {
-        const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+        const totalSec = isFlowMode
+          ? Math.floor(Math.max(0, ms) / 1000)
+          : Math.ceil(Math.max(0, ms) / 1000);
         const mins = Math.floor(totalSec / 60);
         const secs = totalSec % 60;
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       }
 
       function updateRing(ms) {
+        if (isFlowMode) {
+          // 正计时模式：展示优雅的 75% 液态呼吸环
+          const offset = CIRCUMFERENCE * (isRunning ? 0.24 : 0);
+          progressRing.style.strokeDashoffset = String(offset);
+          return;
+        }
         const ratio = totalSeconds > 0 ? Math.max(0, Math.min(1, ms / (totalSeconds * 1000))) : 0;
         const offset = CIRCUMFERENCE * (1 - ratio);
         progressRing.style.strokeDashoffset = String(offset);
       }
 
       function updateUI() {
-        const formatted = formatTime(remainingMs);
+        const displayMs = isFlowMode ? flowElapsedMs : remainingMs;
+        const formatted = formatTime(displayMs);
         timeDisplay.textContent = formatted;
         timeDisplay.classList.toggle('is-long', formatted.length > 5);
-        updateRing(remainingMs);
+        updateRing(displayMs);
+        timerWrapper.classList.toggle('is-flow-running', isFlowMode && isRunning);
 
         if (isRunning) {
           document.title = `${formatted} · ${currentLabel}中`;
@@ -2243,7 +3225,11 @@
           playIcon.style.display = 'none';
           pauseIcon.style.display = 'block';
           toggleText.textContent = '暂停';
-          statusText.textContent = currentLabel === '小憩' ? '放松片刻中...' : '保持专注中...';
+          if (isFlowMode) {
+            statusText.textContent = '自由心流累计中...';
+          } else {
+            statusText.textContent = currentLabel === '小憩' ? '放松片刻中...' : '保持专注中...';
+          }
         } else {
           document.title = 'Titanium Focus · 极简番茄钟';
           document.body.classList.remove('is-running');
@@ -2251,7 +3237,15 @@
           playIcon.style.display = 'block';
           pauseIcon.style.display = 'none';
 
-          if (remainingMs <= 0) {
+          if (isFlowMode) {
+            if (flowElapsedMs > 0) {
+              toggleText.textContent = '继续心流';
+              statusText.textContent = flowElapsedMs >= 60000 ? '已暂停 · 重置计入统计' : '已暂停';
+            } else {
+              toggleText.textContent = '开始心流';
+              statusText.textContent = '自由正计时 · 无打断';
+            }
+          } else if (remainingMs <= 0) {
             toggleText.textContent = '重新开始';
             statusText.textContent = currentLabel === '小憩' ? '小憩结束，精神焕发' : '本轮专注已完成';
           } else if (remainingMs < totalSeconds * 1000) {
@@ -2266,6 +3260,10 @@
 
       function clearCompletionEffect() {
         timerWrapper.classList.remove('is-completed');
+        if (autoRestTimer) {
+          clearTimeout(autoRestTimer);
+          autoRestTimer = null;
+        }
       }
 
       function triggerCompletionEffect() {
@@ -2274,9 +3272,23 @@
         timerWrapper.classList.add('is-completed');
       }
 
+      function commitFlowSessionIfEligible() {
+        if (isFlowMode && flowElapsedMs >= 60000) {
+          recordFocusSession(flowElapsedMs / 60000);
+        }
+      }
+
       function tick() {
         if (!isRunning) return;
         const now = performance.now();
+
+        if (isFlowMode) {
+          flowElapsedMs = Math.max(0, now - flowStartTimestamp);
+          updateUI();
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+
         remainingMs = Math.max(0, endTimestamp - now);
         updateUI();
 
@@ -2285,13 +3297,33 @@
           cancelAnimationFrame(rafId);
           rafId = null;
           releaseWakeLock();
-          if (currentLabel !== '小憩') {
-            completedSessions += 1;
-            sessionCountEl.textContent = `今日完成 ${completedSessions} 次`;
+
+          const wasFocus = currentLabel !== '小憩';
+          if (wasFocus) {
+            recordFocusSession(totalSeconds / 60);
           }
+
           playCompletionChime();
           triggerCompletionEffect();
           updateUI();
+
+          // 自动衔接休息或 2 秒平滑淡出环境白噪音
+          if (wasFocus && autoRestEnabled) {
+            statusText.textContent = '专注完成 · 即将自动进入 5 分钟小憩';
+            if (isNoiseOn && audioCtx && activeGraph) {
+              noiseDuckedForRest = true;
+              activeGraph.master.gain.setTargetAtTime(getTargetGain() * 0.5, audioCtx.currentTime, 0.4);
+            }
+            autoRestTimer = setTimeout(() => {
+              const restBtn = segButtons.find((b) => b.dataset.minutes === '5');
+              if (restBtn) {
+                selectPreset(restBtn, { silent: true });
+                startTimer();
+              }
+            }, 2200);
+          } else if (isNoiseOn) {
+            fadeOutNoiseAfterCompletion();
+          }
           return;
         }
         rafId = requestAnimationFrame(tick);
@@ -2299,8 +3331,21 @@
 
       function startTimer() {
         clearCompletionEffect();
+        if (isFlowMode) {
+          isRunning = true;
+          flowStartTimestamp = performance.now() - flowElapsedMs;
+          requestWakeLock();
+          updateUI();
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
         if (remainingMs <= 0) {
           remainingMs = totalSeconds * 1000;
+        }
+        // 非小憩模式下恢复白噪音正常音量
+        if (currentLabel !== '小憩' && noiseDuckedForRest && isNoiseOn && audioCtx && activeGraph) {
+          noiseDuckedForRest = false;
+          activeGraph.master.gain.setTargetAtTime(getTargetGain(), audioCtx.currentTime, 0.35);
         }
         isRunning = true;
         endTimestamp = performance.now() + remainingMs;
@@ -2316,18 +3361,26 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        remainingMs = Math.max(0, endTimestamp - performance.now());
+        if (isFlowMode) {
+          flowElapsedMs = Math.max(0, performance.now() - flowStartTimestamp);
+        } else {
+          remainingMs = Math.max(0, endTimestamp - performance.now());
+        }
         releaseWakeLock();
         updateUI();
       }
 
-      function resetTimer() {
+      function resetTimer(options = {}) {
         clearCompletionEffect();
+        if (!options.skipFlowRecord) {
+          commitFlowSessionIfEligible();
+        }
         isRunning = false;
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = null;
         }
+        flowElapsedMs = 0;
         remainingMs = totalSeconds * 1000;
         releaseWakeLock();
         updateUI();
@@ -2397,15 +3450,31 @@
       function selectPreset(btn, options = {}) {
         const index = Number(btn.dataset.index);
         const isCustom = btn.dataset.custom === 'true';
+        const isFlow = btn.dataset.flow === 'true';
         const changed = index !== activePresetIndex;
-        activePresetIndex = index;
 
+        // 切离正计时前，若有累计 >=1 分钟的心流时长则自动入账
+        if (changed && isFlowMode) {
+          commitFlowSessionIfEligible();
+        }
+
+        activePresetIndex = index;
         highlightSegIndex(index);
         syncPillToIndex(index, !options.silent);
 
         if (!options.silent && !options.fromDrag) {
           triggerHaptic('tap');
         }
+
+        if (isFlow) {
+          setCustomDrawerOpen(false);
+          isFlowMode = true;
+          currentLabel = '心流';
+          resetTimer({ skipFlowRecord: true });
+          return;
+        }
+
+        isFlowMode = false;
 
         if (isCustom) {
           setCustomDrawerOpen(true);
@@ -2424,7 +3493,7 @@
           const minutes = Number(btn.dataset.minutes);
           currentLabel = btn.dataset.label || '专注';
           totalSeconds = minutes * 60;
-          resetTimer();
+          resetTimer({ skipFlowRecord: true });
         }
       }
 
@@ -2575,6 +3644,11 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && statsOverlay.classList.contains('is-open')) {
+          e.preventDefault();
+          closeStatsPopover();
+          return;
+        }
         if (e.target.tagName === 'INPUT') return;
         if (e.code === 'Space') {
           e.preventDefault();
@@ -2853,32 +3927,51 @@
         activeGraph = buildSoundGraph(ctx, currentSound);
       }
 
-      function stopActiveNoise() {
+      function stopActiveNoise(fadeSec = 0.4) {
+        noiseDuckedForRest = false;
         if (activeGraph) {
-          activeGraph.fadeOutAndDispose(0.4);
+          activeGraph.fadeOutAndDispose(fadeSec);
           activeGraph = null;
         }
       }
 
+      // 计时结束时，若白噪音正在播放，在 2 秒内平滑淡出并同步开关状态
+      function fadeOutNoiseAfterCompletion() {
+        if (!isNoiseOn) return;
+        isNoiseOn = false;
+        noiseToggle.checked = false;
+        ambientPanel.classList.remove('is-on');
+        updateAmbientStatusText();
+        stopActiveNoise(2.0);
+      }
+
+      // 苹果风铃 / 温润颂钵余音（纯 Web Audio API 合成，频率缓慢衰减不刺耳）
       function playCompletionChime() {
         try {
           const ctx = ensureAudioContext();
-          const notes = [523.25, 659.25, 783.99];
           const now = ctx.currentTime;
-          notes.forEach((freq, idx) => {
+          // 颂钵基频 + 温暖双频微拍 + 轻柔泛音
+          const partials = [
+            { freq: 396, gain: 0.13, dur: 4.2, delay: 0 },
+            { freq: 398.2, gain: 0.075, dur: 3.8, delay: 0.02 },
+            { freq: 792, gain: 0.045, dur: 2.9, delay: 0.05 },
+            { freq: 1188, gain: 0.018, dur: 2.1, delay: 0.08 }
+          ];
+
+          partials.forEach(({ freq, gain: peak, dur, delay }) => {
             const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            const g = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+            osc.frequency.setValueAtTime(freq, now + delay);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.996, now + delay + dur);
 
-            gain.gain.setValueAtTime(0.0001, now + idx * 0.15);
-            gain.gain.exponentialRampToValueAtTime(0.1, now + idx * 0.15 + 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.15 + 2.0);
+            g.gain.setValueAtTime(0.0001, now + delay);
+            g.gain.exponentialRampToValueAtTime(peak, now + delay + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
 
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + idx * 0.15);
-            osc.stop(now + idx * 0.15 + 2.05);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now + delay);
+            osc.stop(now + delay + dur + 0.08);
           });
         } catch (_) {}
       }
@@ -2938,6 +4031,7 @@
       });
 
       // 初始化渲染
+      renderStatsUI();
       syncFullscreenUI();
       syncVolumeTrack();
       updateAmbientStatusText();
